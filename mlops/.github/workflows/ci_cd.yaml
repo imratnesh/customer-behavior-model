@@ -1,0 +1,25 @@
+name: Model CI/CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.10
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+    - name: Run Tests
+      run: pytest tests/
+    - name: Build and Push Docker Image
+      run: |
+        docker build -t user-behavior-model .
+        docker tag user-behavior-model:latest ghcr.io/your-org/user-behavior-model:latest
+        docker push ghcr.io/your-org/user-behavior-model:latest
